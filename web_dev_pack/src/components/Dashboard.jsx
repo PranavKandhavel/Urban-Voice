@@ -33,12 +33,12 @@ export default function Dashboard() {
   const [allIssues, setAllIssues] = useState(DEMO_ISSUES);
   const [filterType, setFilterType] = useState("all");
   const [filterStatus, setFilterStatus] = useState("active");
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   const updateIssueUpvote = useCallback((issueId, data) => {
     setAllIssues(prev => prev.map(issue =>
       (issue.id === issueId || issue._id === issueId)
-        ? { ...issue, upvoteCount: data.upvoteCount || issue.upvoteCount }
+        ? { ...issue, upvoteCount: data.upvoteCount ?? issue.upvoteCount }
         : issue
     ));
   }, []);

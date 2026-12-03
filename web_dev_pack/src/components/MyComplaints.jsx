@@ -9,7 +9,6 @@ const TYPE_CONFIG = {
   water:       { color: "#3498DB", icon: "🚰", label: "Water Leakage" },
   road:        { color: "#E74C3C", icon: "🛣️", label: "Road Damage" },
   streetlight: { color: "#F1C40F", icon: "💡", label: "Streetlight" },
-  streetlight: { color: "#F1C40F", icon: "💡", label: "Streetlight" },
   other:       { color: "#95A5A6", icon: "❓", label: "Other" },
 };
 
@@ -50,6 +49,7 @@ const fetchMyComplaints = async () => {
 }, []);
 
   const handleLogout = () => {
+    localStorage.removeItem("token");
     localStorage.removeItem("loggedInUser");
     navigate("/login");
   };
@@ -63,7 +63,7 @@ const fetchMyComplaints = async () => {
     try {
       await API.delete(`/api/issues/${id}`);
       // Success - optimistic worked
-    } catch (err) {
+    } catch {
       // Rollback on failure
       setComplaints(original);
       // Show toast error

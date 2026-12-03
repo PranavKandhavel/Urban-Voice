@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import API from "../api"
-import { useTheme } from "../ThemeContext";;
+import { useTheme } from "../ThemeContext";
 import { MapContainer, TileLayer, CircleMarker, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -20,15 +20,15 @@ export default function ReportIssue() {
   const theme = t;
   const user = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
   
-  // Guard for authorities
-  if (user.role === "authority") {
-    return <Navigate to="/my-complaints" replace />;
-  }
-
   const [pinPlaced, setPinPlaced] = useState(null);
   const [form, setForm] = useState({ type: "", title: "", location: "", description: "", image: null });
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
+
+  // Guard for authorities (placed after all hooks so hook order stays stable)
+  if (user.role === "authority") {
+    return <Navigate to="/my-complaints" replace />;
+  }
 
   // Handled by MapEvents component now
   const handleMapClick = async (latlng) => {
@@ -106,6 +106,7 @@ export default function ReportIssue() {
 };
 
   const handleLogout = () => {
+    localStorage.removeItem("token");
     localStorage.removeItem("loggedInUser");
     navigate("/login");
   };

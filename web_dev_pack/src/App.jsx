@@ -12,27 +12,9 @@ import Complaints from "./components/Complaints";
 
 import ErrorBoundary from "./components/ErrorBoundary";
 
-import { useState, useEffect } from "react";
 
 function PrivateRoute({ children }) {
-  const [isAuth, setIsAuth] = useState(false);
-  const [loading, setLoading] = useState(true);
- 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsAuth(!!token);
-    setLoading(false);
-  }, []);
- 
-  if (loading) return (
-    <div style={{
-      display: 'flex', justifyContent: 'center', alignItems: 'center',
-      height: '100vh', background: '#060e1c', color: '#2ECC71',
-      fontFamily: "'Rajdhani', sans-serif", fontSize: 16, fontWeight: 600,
-    }}>
-      Loading...
-    </div>
-  );
+  const isAuth = !!localStorage.getItem("token");
   return isAuth ? children : <Navigate to="/login" replace />;
 }
  

@@ -10,7 +10,6 @@ function Signup() {
   const [hover, setHover] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
  
   const handleChange = (e) => {
     setData({ ...data, [e.target.name]: e.target.value });
