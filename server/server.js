@@ -14,6 +14,8 @@ app.use(cors({
     'http://localhost:5174',
     'http://localhost:3000',
     'https://client-jet-beta-72.vercel.app',
+    'https://urban-voice-app.vercel.app',
+    'https://urban-voice-topaz.vercel.app',
     // Extra allowed origins, comma-separated, e.g. CLIENT_URL=https://my-app.vercel.app
     ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : [])
   ],
