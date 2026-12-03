@@ -100,8 +100,11 @@ export default function Dashboard() {
 
   // Map tile — switch between dark and light
   const tileUrl = isDark
-    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+    ? "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+    : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}";
+  const labelUrl = isDark
+    ? "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+    : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}";
 
   // Inactive filter button style — theme-aware
   const inactiveBtn = {
@@ -123,7 +126,8 @@ export default function Dashboard() {
           style={{ position: "absolute", inset: 0, zIndex: 10, width: "100%", height: "100%" }}
           zoomControl={false}
         >
-          <TileLayer url={tileUrl} attribution="&copy; OpenStreetMap contributors &amp; CartoDB" />
+          <TileLayer key={tileUrl} url={tileUrl} maxZoom={16} attribution="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors" />
+          <TileLayer key={labelUrl} url={labelUrl} maxZoom={16} />
           {filtered.map(issue => {
             const cfg = TYPE_CONFIG[issue.type] || TYPE_CONFIG.road;
             return (
