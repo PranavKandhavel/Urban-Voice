@@ -15,6 +15,8 @@ export default function Sidebar({ onLogout }) {
   const [collapsed, setCollapsed] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const { isDark, toggle, t } = useTheme();
+  const currentUser = JSON.parse(localStorage.getItem("loggedInUser") || "{}");
+  const isAdminUser = currentUser.role === "authority";
 
   const confirmLogout = () => {
     onLogout();
@@ -141,6 +143,37 @@ export default function Sidebar({ onLogout }) {
           {collapsed ? "›" : "‹"}
         </button>
       </div>
+
+      {/* Welcome greeting */}
+      {!collapsed && (
+        <div style={{
+          padding: "14px 20px",
+          borderBottom: `1px solid ${t.border}`,
+          animation: "uvWelcomeIn 0.4s ease",
+        }}>
+          <div style={{ color: t.textMuted, fontSize: 11, letterSpacing: 0.5 }}>Welcome 👋</div>
+          <div
+            title={currentUser.name || "User"}
+            style={{
+              color: t.textPrimary, fontSize: 17, fontWeight: 800, marginTop: 2,
+              whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+            }}
+          >
+            {currentUser.name || "User"}
+          </div>
+          <span style={{
+            display: "inline-block", marginTop: 6,
+            padding: "2px 10px", borderRadius: 20,
+            fontSize: 10, fontWeight: 700, letterSpacing: 0.5,
+            background: isAdminUser ? "rgba(52,152,219,0.15)" : "rgba(46,204,113,0.15)",
+            color: isAdminUser ? "#3498DB" : "#2ECC71",
+            border: `1px solid ${isAdminUser ? "rgba(52,152,219,0.35)" : "rgba(46,204,113,0.35)"}`,
+          }}>
+            {isAdminUser ? "ADMIN" : "CITIZEN"}
+          </span>
+          <style>{`@keyframes uvWelcomeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }`}</style>
+        </div>
+      )}
 
       {/* Nav */}
       <nav style={{ flex: 1, padding: "12px 0" }}>
