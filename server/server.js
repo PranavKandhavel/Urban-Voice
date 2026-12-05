@@ -4,9 +4,20 @@ const dotenv = require('dotenv')
 const connectDB = require('./config/db')
 
 dotenv.config()
+
+// Fail fast: without a JWT secret no token can be signed or verified
+if (!process.env.JWT_SECRET) {
+  console.error('FATAL: JWT_SECRET environment variable is not set. Refusing to start.')
+  process.exit(1)
+}
+
 connectDB()
 
 const app = express()
+
+// Render (and most PaaS hosts) sit behind one reverse proxy; trust it so that
+// req.ip is the real client IP, which the auth rate limiters key on.
+app.set('trust proxy', 1)
 
 app.use(cors({
   origin: [

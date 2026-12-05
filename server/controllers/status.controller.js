@@ -42,7 +42,7 @@ const getStatus = async (req, res) => {
   try {
     const issue = await Issue.findById(req.params.issueId)
       .select('title status assignedTo updatedAt')
-      .populate('assignedTo', 'name email')
+      .populate('assignedTo', 'name')
 
     if (!issue) {
       return res.status(404).json({ message: 'Issue not found' })

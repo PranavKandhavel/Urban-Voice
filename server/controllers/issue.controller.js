@@ -1,5 +1,10 @@
 const Issue = require('../models/Issue.model')
 
+// Citizens see only the reporter's name; authorities also see their email
+// so they can follow up on a complaint.
+const reporterFieldsFor = (user) =>
+  user && user.role === 'authority' ? 'name email' : 'name'
+
 // @route  POST /api/issues
 const createIssue = async (req, res) => {
   const { title, description, category, latitude, longitude, address } = req.body
@@ -38,7 +43,7 @@ const createIssue = async (req, res) => {
 const getIssues = async (req, res) => {
   try {
     const issues = await Issue.find()
-      .populate('reportedBy', 'name email')
+      .populate('reportedBy', reporterFieldsFor(req.user))
       .sort({ upvoteCount: -1, createdAt: -1 })
 
     res.status(200).json(issues)
@@ -51,7 +56,7 @@ const getIssues = async (req, res) => {
 const getIssueById = async (req, res) => {
   try {
     const issue = await Issue.findById(req.params.id)
-      .populate('reportedBy', 'name email')
+      .populate('reportedBy', reporterFieldsFor(req.user))
 
     if (!issue) {
       return res.status(404).json({ message: 'Issue not found' })
@@ -83,4 +88,4 @@ const deleteIssue = async (req, res) => {
   }
 }
 
-module.exports = { createIssue, getIssues, getIssueById, deleteIssue }
+module.exports = { createIssue, getIssues, getIssueById, deleteIssue, reporterFieldsFor }

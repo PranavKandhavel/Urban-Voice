@@ -3,8 +3,26 @@ const jwt = require('jsonwebtoken')
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
+    algorithm: 'HS256',
     expiresIn: process.env.JWT_EXPIRE || '30d'
   })
+}
+
+// Send a safe error response: user-fixable problems get a clear 400, anything
+// else gets a generic 500 while the real error is logged on the server only.
+const handleAuthError = (res, error) => {
+  if (error && error.name === 'ValidationError' && error.errors) {
+    const messages = Object.values(error.errors).map((e) =>
+      e.kind === 'minlength' ? `${e.path} is too short` : e.message
+    )
+    return res.status(400).json({ message: messages.join(', ') })
+  }
+  if (error && error.code === 11000) {
+    // Duplicate email/phone: don't reveal which field already exists
+    return res.status(400).json({ message: 'User already exists' })
+  }
+  console.error('[auth] Unexpected error:', error)
+  return res.status(500).json({ message: 'Server error. Please try again later.' })
 }
 
 const registerUser = async (req, res) => {
@@ -28,7 +46,7 @@ const registerUser = async (req, res) => {
       token: generateToken(user._id)
     })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    handleAuthError(res, error)
   }
 }
 
@@ -52,7 +70,7 @@ const loginUser = async (req, res) => {
       token: generateToken(user._id)
     })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    handleAuthError(res, error)
   }
 }
 
@@ -96,8 +114,8 @@ const changePassword = async (req, res) => {
       token
     })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    handleAuthError(res, error)
   }
 }
 
-module.exports = { registerUser, loginUser, getMe, changePassword }
+module.exports = { registerUser, loginUser, getMe, changePassword, handleAuthError }
